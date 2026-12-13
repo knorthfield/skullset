@@ -35,6 +35,7 @@ SEE YOUR PROGRESS
 • History of every workout.
 • Charts for each lift.
 • Apple Health: Skullset can read your bodyweight and steps, and save your workouts.
+• Bluetooth band: pair a compatible band, and Skullset saves its sleep, heart rate, steps and workouts to Apple Health.
 • Steps widgets: see today's steps and your daily target on your Home Screen and Lock Screen.
 
 PRIVATE
@@ -67,9 +68,9 @@ Data Not Collected.
 
 2. Purpose and audience: Skullset is a workout log for people who do the Greyskull LP barbell strength program (phrakture's variant). It is for beginner and intermediate lifters. The problem: in this program you must calculate the next weight after each workout from the reps you did. Skullset does this for you. It shows the sets for today, logs reps, runs a rest timer, shows which plates to load, and keeps history and progress charts.
 
-3. Instructions: no login or setup is needed. Open the app; Workout A shows. Tap a set to log 5 reps; tap again to remove a rep. On the last set, choose the number of reps. Tap "Finish Workout" to see Workout B with the next weights. The History and Progress tabs show past workouts and charts. The gear button on the Workout tab opens Settings, where you can set kg or lb and your plates. To use Apple Health (optional), tap Connect Apple Health in Settings. The app asks for notification permission when you log your first set, because the rest timer sends a notification.
+3. Instructions: no login or setup is needed. Open the app; Workout A shows. Tap a set to log 5 reps; tap again to remove a rep. On the last set, choose the number of reps. Tap "Finish Workout" to see Workout B with the next weights. The History and Progress tabs show past workouts and charts. The gear button on the Workout tab opens Settings, where you can set kg or lb and your plates. To use Apple Health (optional), tap Connect Apple Health in Settings. The app asks for notification permission when you log your first set, because the rest timer sends a notification. The Bluetooth band feature is optional and needs a band. Without a band, Settings shows only "Pair band". The app asks for Bluetooth permission only when you tap "Pair band".
 
-4. External services: none. The app makes no network requests. It uses only Apple frameworks on the device: SwiftData (local storage), HealthKit (optional: reads bodyweight and steps, saves workouts), WidgetKit (steps widget), UserNotifications (rest timer alert) and Swift Charts.
+4. External services: none. The app makes no network requests. On the device it uses Apple frameworks: SwiftData (local storage), HealthKit (optional: reads bodyweight and steps, saves workouts and the band's data), CoreBluetooth (optional: the Bluetooth band), WidgetKit (steps widget), UserNotifications (rest timer alert) and Swift Charts. It also uses the open-source GRDB library for a local SQLite database.
 
 5. Regional differences: none. The app works the same in all regions.
 
