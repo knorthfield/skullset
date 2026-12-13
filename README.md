@@ -22,6 +22,18 @@ Weights are rounded so you can load them with the plates you choose in Settings.
 
 Rest timer with notification, plate calculator, history, progress charts, kg/lb, and Apple Health (reads bodyweight and steps, saves workouts), and Home Screen and Lock Screen widgets with daily steps.
 
+## Bluetooth band
+
+In Settings you can pair a Bluetooth band. Skullset downloads the band's history and saves it to Apple Health: sleep with stages, heart rate, resting heart rate, heart rate variability, respiratory rate, steps and the workouts that it finds. You can give each found workout a type. A found workout that overlaps a Skullset lifting session is not saved.
+
+The values are estimates. Skullset is not a medical device. The band connects to one device at a time, so close its other app.
+
+`Packages/BandKit` has the protocol decoders and the calculations. Bluetooth does not work in the simulator. A debug build has "Load sample data" in Settings, to test the Apple Health export without a band.
+
+```sh
+swift test --package-path Packages/BandKit
+```
+
 ## Build
 
 Needs Xcode 27 and [XcodeGen](https://github.com/yonaskolb/XcodeGen). The project targets iOS 27.
