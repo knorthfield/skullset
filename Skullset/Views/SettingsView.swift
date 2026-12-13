@@ -44,6 +44,8 @@ struct SettingsView: View {
                     } footer: {
                         Text("Skullset reads your bodyweight and steps, and saves your workouts.")
                     }
+
+                    BandSettingsSection()
                 }
             }
             .onChange(of: stepTarget) { WidgetCenter.shared.reloadAllTimelines() }

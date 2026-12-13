@@ -164,6 +164,9 @@ struct WorkoutView: View {
         stopRestTimer()
         let (startedAt, finishedAt, day) = (workout.startedAt, workout.finishedAt!, workout.day)
         Task { await health.save(startedAt: startedAt, finishedAt: finishedAt, day: day) }
+        // A workout that the band detected at the same time must go from Apple Health.
+        BandHealthExport.shared.notePending(from: Int(startedAt.timeIntervalSince1970))
+        Task { await BandHealthExport.shared.exportPending() }
         ensureCurrentWorkout()
         WorkoutReminder.schedule(for: Progression.nextDay(after: day), after: finishedAt)
     }

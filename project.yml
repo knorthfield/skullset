@@ -6,10 +6,16 @@ options:
 settings:
   base:
     SWIFT_VERSION: "6.0"
-    MARKETING_VERSION: "1.1"
-    CURRENT_PROJECT_VERSION: "7"
+    MARKETING_VERSION: "1.2"
+    CURRENT_PROJECT_VERSION: "8"
     DEVELOPMENT_TEAM: UYV646HSVB
     CODE_SIGN_STYLE: Automatic
+packages:
+  BandKit:
+    path: Packages/BandKit
+  GRDB:
+    url: https://github.com/groue/GRDB.swift.git
+    from: "7.0.0"
 targets:
   Skullset:
     type: application
@@ -17,6 +23,11 @@ targets:
     sources: [Skullset, Shared]
     dependencies:
       - target: SkullsetWidget
+      - package: BandKit
+        product: BandProtocol
+      - package: BandKit
+        product: Scoring
+      - package: GRDB
     entitlements:
       path: Skullset/Skullset.entitlements
       properties:
@@ -31,8 +42,10 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
-        NSHealthShareUsageDescription: Skullset reads your bodyweight to show it with your chin-ups, and your steps to show your daily progress.
-        NSHealthUpdateUsageDescription: Skullset saves your finished workouts to Apple Health.
+        NSHealthShareUsageDescription: Skullset reads your bodyweight to show it with your chin-ups, and your steps to show your daily progress. If you pair a Bluetooth band, it reads your age, sex, height and bodyweight to estimate energy.
+        NSHealthUpdateUsageDescription: Skullset saves your finished workouts to Apple Health. If you pair a Bluetooth band, it also saves the band's sleep, heart rate, steps and workouts.
+        NSBluetoothAlwaysUsageDescription: Skullset connects to your Bluetooth band to save its data to Apple Health.
+        UIBackgroundModes: [bluetooth-central]
         ITSAppUsesNonExemptEncryption: false
     settings:
       base:

@@ -4,6 +4,15 @@ import SwiftUI
 @main
 struct SkullsetApp: App {
     @State private var health = HealthStore()
+    @Environment(\.scenePhase) private var scenePhase
+    private let modelContainer: ModelContainer
+
+    init() {
+        modelContainer = try! ModelContainer(for: Workout.self)
+        // The system can start the app in the background when the band comes into range.
+        BandHealthExport.shared.modelContainer = modelContainer
+        HistorySync.shared.start()
+    }
 
     var body: some Scene {
         WindowGroup {
@@ -14,6 +23,12 @@ struct SkullsetApp: App {
             }
             .environment(health)
         }
-        .modelContainer(for: Workout.self)
+        .modelContainer(modelContainer)
+        .onChange(of: scenePhase) {
+            if scenePhase == .active {
+                HistorySync.shared.sync()
+                Task { await BandHealthExport.shared.exportPending() }
+            }
+        }
     }
 }
