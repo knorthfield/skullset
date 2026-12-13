@@ -4,6 +4,8 @@ A simple native iOS tracker for Greyskull LP, phrakture's variant. No program ch
 
 [Skullset on the App Store](https://apps.apple.com/app/id6819404778)
 
+<img src="AppStore/screenshots/1-workout.png" width="260" alt="Skullset workout screen with Greyskull LP sets"> <img src="AppStore/screenshots/3-progress.png" width="260" alt="Skullset progress charts">
+
 - **Workout A:** Overhead Press 3×5+, Chin-ups 3×5+, Squat 3×5+
 - **Workout B:** Bench Press 3×5+, Barbell Row 3×5+, Deadlift 1×5+
 
@@ -34,6 +36,17 @@ The values are estimates. Skullset is not a medical device. The band connects to
 swift test --package-path Packages/BandKit
 ```
 
+## FAQ
+
+**Is there an app for Greyskull LP?**
+Yes. Skullset tracks phrakture's Greyskull LP on iPhone. Get [Skullset on the App Store](https://apps.apple.com/app/id6819404778).
+
+**Which Greyskull LP variant does Skullset use?**
+Phrak's variant: Workout A and Workout B above, 3×5+, with the last set of each lift as many reps as possible.
+
+**Does Skullset calculate the next weights?**
+Yes. See [Progression](#progression).
+
 ## Build
 
 Needs Xcode 27 and [XcodeGen](https://github.com/yonaskolb/XcodeGen). The project targets iOS 27.
@@ -44,6 +57,8 @@ open Skullset.xcodeproj
 ```
 
 To run on a device, set your signing team. HealthKit needs it.
+
+Not affiliated with Johnny Pain or Greyskull Nation.
 
 ## Licence
 
