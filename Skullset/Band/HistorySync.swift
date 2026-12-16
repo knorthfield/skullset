@@ -13,6 +13,8 @@ final class HistorySync {
     static let shared = HistorySync(connection: .shared, store: .shared, export: .shared)
 
     private(set) var isSyncing = false
+    /// The number of history records that the band sent in the current sync.
+    private(set) var receivedRecordCount = 0
     private(set) var lastSync: Date? = UserDefaults.standard.object(forKey: "band.lastSync") as? Date
     /// True if the band sent records in a layout that the app cannot read. The app then leaves
     /// the history on the band.
@@ -48,6 +50,7 @@ final class HistorySync {
         // A transfer with no data for one minute has stopped.
         if isSyncing, ContinuousClock.now - lastFrameTime < .seconds(60) { return }
         isSyncing = true
+        receivedRecordCount = 0
         chunk = []
         unreadableInChunk = 0
         lastFrameTime = .now
@@ -68,6 +71,7 @@ final class HistorySync {
         }
         if frame.packetType == PacketType.historicalData {
             lastFrameTime = .now
+            receivedRecordCount += 1
             if let record = HistoryRecord(frame, family: band.family) {
                 // A record from before 2020 has no correct time.
                 if record.timestamp > 1_577_836_800 { chunk.append(Sample(record)) }

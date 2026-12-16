@@ -22,6 +22,10 @@ struct BandSettingsSection: View {
                         Text("Never")
                     }
                 }
+                if sync.isSyncing {
+                    LabeledContent("Records received", value: sync.receivedRecordCount.formatted())
+                        .monospacedDigit()
+                }
                 if sync.hasUnknownRecords {
                     Text("The band sent data that Skullset cannot read. That data stays on the band.")
                         .foregroundStyle(.secondary)
