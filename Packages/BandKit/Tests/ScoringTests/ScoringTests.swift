@@ -214,3 +214,42 @@ import Testing
                        Sample(time: 2, heartRate: 60, stepCounter: 130)]) == 30)
     }
 }
+
+@Suite struct EnergyAndHeartbeatTests {
+    let dayStart = 1_700_006_400
+    var result: DayScorer.Result {
+        DayScorer.score(dayStart: dayStart, dayEnd: dayStart + 86400,
+                        samples: Simulation.day(startingAt: dayStart), history: [], profile: Profile())
+    }
+
+    @Test func eachMinuteHasRestingAndActiveEnergyThatAddUpToTheDayTotal() throws {
+        let result = result
+        let resting = Energy.restingKilocaloriesPerMinute(profile: Profile())
+        #expect(result.minutes.allSatisfy { $0.restingKilocalories == resting && $0.activeKilocalories >= 0 })
+        let total = result.minutes.reduce(0) { $0 + $1.restingKilocalories + $1.activeKilocalories }
+        #expect(abs(total - (try #require(result.metrics.kilocalories))) < 0.001)
+        #expect(result.minutes.contains { $0.activeKilocalories > 0 })
+    }
+
+    @Test func eachSleepHasHeartbeatsInTimeOrder() throws {
+        let result = result
+        let sleep = try #require(result.sleeps.first)
+        let beats = try #require(result.sleepHeartbeats.first)
+        #expect(result.sleepHeartbeats.count == result.sleeps.count)
+        #expect(beats.count > 10_000)
+        #expect(beats.first?.precededByGap == false)
+        #expect(zip(beats, beats.dropFirst()).allSatisfy { $0.time < $1.time })
+        #expect(try #require(beats.last).time <= Double(sleep.end - sleep.start) + 60)
+    }
+
+    @Test func aBadIntervalAndAnEmptyMinuteMakeAGap() {
+        let samples = [
+            Sample(time: 0, heartRate: 60, rrIntervals: [1000, 1000, 5000, 1000]),
+            Sample(time: 120, heartRate: 60, rrIntervals: [1000]),
+        ]
+        let minutes = DayScorer.score(dayStart: 0, dayEnd: 600, samples: samples, history: [], profile: Profile()).minutes
+        let beats = HeartRateVariability.heartbeats(in: minutes, from: 0)
+        #expect(beats.map(\.time) == [1, 2, 8, 121])
+        #expect(beats.map(\.precededByGap) == [false, false, true, true])
+    }
+}

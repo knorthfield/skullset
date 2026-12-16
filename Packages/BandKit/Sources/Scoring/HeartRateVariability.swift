@@ -1,5 +1,13 @@
 import Foundation
 
+/// One heartbeat of a series.
+public struct Heartbeat: Sendable, Equatable {
+    /// Seconds after the start of the series.
+    public var time: Double
+    /// True if the time from the beat before this one is not known.
+    public var precededByGap: Bool
+}
+
 /// Heart rate variability as RMSSD (Task Force 1996), after removal of bad intervals.
 public enum HeartRateVariability {
     static let validRange = 300...2000
@@ -15,6 +23,34 @@ public enum HeartRateVariability {
             let median = Double(window.sorted()[2])
             return abs(Double(inRange[index]) - median) <= 0.2 * median ? inRange[index] : nil
         }
+    }
+
+    /// The times of the heartbeats in the minutes (in time order), from their intervals.
+    ///
+    /// An interval that cannot be a real heartbeat, and a minute with no intervals, make a gap.
+    /// - Parameter start: the start of the series, seconds since 1970.
+    public static func heartbeats(in minutes: [Minute], from start: Int) -> [Heartbeat] {
+        var beats: [Heartbeat] = []
+        var time = 0.0
+        var isAfterGap = false
+        for minute in minutes {
+            let minuteTime = Double(minute.start - start)
+            // The intervals do not fill the time to this minute: some beats are missing.
+            if minuteTime - time > 2 {
+                time = minuteTime
+                isAfterGap = true
+            }
+            for interval in minute.rrIntervals {
+                time += Double(interval) / 1000
+                if validRange.contains(interval) {
+                    beats.append(Heartbeat(time: time, precededByGap: isAfterGap && !beats.isEmpty))
+                    isAfterGap = false
+                } else {
+                    isAfterGap = true
+                }
+            }
+        }
+        return beats
     }
 
     /// RMSSD in milliseconds, or nil if there are fewer than 20 good intervals.

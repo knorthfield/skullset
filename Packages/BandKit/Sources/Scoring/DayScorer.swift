@@ -9,6 +9,8 @@ public enum DayScorer {
         public var metrics: DayMetrics
         /// The minutes of this day that have samples.
         public var minutes: [Minute]
+        /// The heartbeats of each sleep session, in the order of `sleeps`.
+        public var sleepHeartbeats: [[Heartbeat]]
     }
 
     public static let defaultSleepNeedSeconds = 8 * 3600
@@ -23,11 +25,15 @@ public enum DayScorer {
     public static func score(dayStart: Int, dayEnd: Int, samples: [Sample], history: [DayMetrics],
                              profile: Profile, manualWorkouts: [Range<Int>] = []) -> Result {
         let minutes = Minute.minutes(from: samples)
-        let today = minutes.filter { (dayStart..<dayEnd).contains($0.start) }
+        var today = minutes.filter { (dayStart..<dayEnd).contains($0.start) }
         var metrics = DayMetrics()
 
         // Sleep.
         let sleeps = SleepDetector.sessions(in: minutes).filter { (dayStart..<dayEnd).contains($0.end) }
+        let sleepHeartbeats = sleeps.map { sleep in
+            HeartRateVariability.heartbeats(in: minutes.filter { (sleep.start..<sleep.end).contains($0.start) },
+                                            from: sleep.start)
+        }
         let mainSleep = sleeps.max { $0.secondsAsleep < $1.secondsAsleep }
         if let mainSleep {
             let asleep = sleeps.reduce(0) { $0 + $1.secondsAsleep }
@@ -47,7 +53,7 @@ public enum DayScorer {
         // Heart rate, strain and energy.
         let heartRates = today.compactMap(\.heartRate)
         guard !heartRates.isEmpty else {
-            return Result(sleeps: sleeps, workouts: [], metrics: metrics, minutes: today)
+            return Result(sleeps: sleeps, workouts: [], metrics: metrics, minutes: today, sleepHeartbeats: sleepHeartbeats)
         }
         let resting = metrics.restingHeartRate ?? history.compactMap(\.restingHeartRate).last
             ?? heartRates.percentile(0.05) ?? 60
@@ -57,9 +63,13 @@ public enum DayScorer {
         let zoneSeconds = Strain.zoneSeconds(of: today, resting: resting, maximum: maximum)
         metrics.zoneSeconds = zoneSeconds
         metrics.strain = Strain.score(zoneSeconds: zoneSeconds)
-        metrics.kilocalories = today.reduce(0) {
-            $0 + Energy.kilocaloriesPerMinute(heartRate: $1.heartRate, resting: resting, profile: profile)
+        let restingEnergy = Energy.restingKilocaloriesPerMinute(profile: profile)
+        for index in today.indices {
+            today[index].restingKilocalories = restingEnergy
+            today[index].activeKilocalories = Energy.kilocaloriesPerMinute(
+                heartRate: today[index].heartRate, resting: resting, profile: profile) - restingEnergy
         }
+        metrics.kilocalories = today.reduce(0) { $0 + $1.restingKilocalories + $1.activeKilocalories }
         if samples.contains(where: { $0.stepCounter != nil }) {
             metrics.steps = today.reduce(0) { $0 + $1.steps }
         }
@@ -73,10 +83,9 @@ public enum DayScorer {
             periods.append((range, false))
         }
         let workouts = periods.sorted { $0.range.lowerBound < $1.range.lowerBound }.compactMap { period in
-            workout(in: period.range, isManual: period.isManual, minutes: today, resting: resting,
-                    maximum: maximum, profile: profile)
+            workout(in: period.range, isManual: period.isManual, minutes: today, resting: resting, maximum: maximum)
         }
-        return Result(sleeps: sleeps, workouts: workouts, metrics: metrics, minutes: today)
+        return Result(sleeps: sleeps, workouts: workouts, metrics: metrics, minutes: today, sleepHeartbeats: sleepHeartbeats)
     }
 
     /// Periods of 10 minutes or more with a raised heart rate and a moving wrist.
@@ -95,7 +104,7 @@ public enum DayScorer {
     }
 
     private static func workout(in range: Range<Int>, isManual: Bool, minutes: [Minute], resting: Double,
-                                maximum: Double, profile: Profile) -> Workout? {
+                                maximum: Double) -> Workout? {
         let period = minutes.filter { range.contains($0.start) }
         guard let average = period.compactMap(\.heartRate).mean else { return nil }
         let zoneSeconds = Strain.zoneSeconds(of: period, resting: resting, maximum: maximum)
@@ -103,9 +112,7 @@ public enum DayScorer {
             start: range.lowerBound, end: range.upperBound, averageHeartRate: average,
             maximumHeartRate: period.map(\.maximumHeartRate).max() ?? 0,
             strain: Strain.score(zoneSeconds: zoneSeconds),
-            kilocalories: period.reduce(0) {
-                $0 + Energy.kilocaloriesPerMinute(heartRate: $1.heartRate, resting: resting, profile: profile)
-            },
+            kilocalories: period.reduce(0) { $0 + $1.restingKilocalories + $1.activeKilocalories },
             zoneSeconds: zoneSeconds, isManual: isManual)
     }
 

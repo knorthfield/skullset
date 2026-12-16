@@ -12,6 +12,10 @@ public struct Minute: Sendable {
     var rrIntervals: [Int] = []
     var skinTemperature: Double?
     public var steps: Int = 0
+    /// The energy that the body uses at rest in this minute.
+    public var restingKilocalories: Double = 0
+    /// The energy above the resting energy in this minute.
+    public var activeKilocalories: Double = 0
 
     /// A change of the gravity direction below this, in g, is "still".
     static let stillThreshold: Float = 0.01

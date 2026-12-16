@@ -36,13 +36,19 @@ public enum Strain {
 /// Energy use from heart rate: Keytel et al. (2005) when active, and the revised Harris-Benedict
 /// resting rate when not. An estimate only.
 public enum Energy {
-    /// Kilocalories for one minute.
-    public static func kilocaloriesPerMinute(heartRate: Double?, resting: Double, profile: Profile) -> Double {
+    /// Kilocalories that the body uses at rest in one minute.
+    public static func restingKilocaloriesPerMinute(profile: Profile) -> Double {
         let weight = profile.weightKilograms, height = profile.heightCentimetres, age = Double(profile.age)
         let restingPerDay = profile.isMale
             ? 88.362 + 13.397 * weight + 4.799 * height - 5.677 * age
             : 447.593 + 9.247 * weight + 3.098 * height - 4.330 * age
-        let restingRate = restingPerDay / 1440
+        return restingPerDay / 1440
+    }
+
+    /// Kilocalories for one minute, resting energy included.
+    public static func kilocaloriesPerMinute(heartRate: Double?, resting: Double, profile: Profile) -> Double {
+        let weight = profile.weightKilograms, age = Double(profile.age)
+        let restingRate = restingKilocaloriesPerMinute(profile: profile)
         let activeLimit = resting + 0.3 * (profile.effectiveMaximumHeartRate - resting)
         guard let heartRate, heartRate >= activeLimit else { return restingRate }
         let activeRate = profile.isMale
