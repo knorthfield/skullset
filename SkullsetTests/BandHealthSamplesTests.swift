@@ -69,10 +69,50 @@ struct BandHealthSamplesTests {
     }
 
     @Test func theEnergySampleCoversTheWorkout() throws {
-        let workout = try #require(result().workouts.first)
-        let energy = BandHealthSamples.energySample(for: workout, day: "day")
+        let result = result()
+        let workout = try #require(result.workouts.first)
+        let energy = BandHealthSamples.energySample(for: workout, minutes: result.minutes, day: "day")
         #expect(energy.startDate == BandHealthSamples.date(workout.start))
         #expect(energy.endDate == BandHealthSamples.date(workout.end))
-        #expect(energy.quantity.doubleValue(for: .kilocalorie()) == workout.kilocalories)
+        let kilocalories = energy.quantity.doubleValue(for: .kilocalorie())
+        #expect(kilocalories > 0)
+        #expect(kilocalories < workout.kilocalories)
+    }
+
+    private func kilocalories(_ samples: [HKQuantitySample]) -> Double {
+        samples.reduce(0) { $0 + $1.quantity.doubleValue(for: .kilocalorie()) }
+    }
+
+    @Test func restingAndActiveEnergyAddUpToTheDayTotal() throws {
+        let result = result()
+        let all = BandHealthSamples.samples(for: result, day: "day")
+        let total = kilocalories(samples(of: .basalEnergyBurned, in: all)) + kilocalories(samples(of: .activeEnergyBurned, in: all))
+        #expect(abs(total - (try #require(result.metrics.kilocalories))) < 0.001)
+        #expect(samples(of: .basalEnergyBurned, in: all).count == result.minutes.count)
+    }
+
+    @Test func theActiveEnergyOfAWorkoutIsNotCountedTwice() throws {
+        let result = result()
+        let workout = try #require(result.workouts.first)
+        let all = samples(of: .activeEnergyBurned, in: BandHealthSamples.samples(for: result, day: "day"))
+        let withoutWorkout = samples(of: .activeEnergyBurned, in: BandHealthSamples.samples(
+            for: result, day: "day", omittingActiveEnergyOf: [workout]))
+        let ofWorkout = BandHealthSamples.energySample(for: workout, minutes: result.minutes, day: "day")
+        #expect(abs(kilocalories(withoutWorkout) + kilocalories([ofWorkout]) - kilocalories(all)) < 0.001)
+        #expect(withoutWorkout.count < all.count)
+    }
+
+    @Test(arguments: [(0.0, 1.0), (2.1, 1.0), (10.5, 5.0), (14.0, 7.0), (21.0, 10.0)])
+    func strainBecomesAnEffortScoreFrom1To10(strain: Double, effort: Double) {
+        #expect(BandHealthSamples.effortScore(forStrain: strain) == effort)
+    }
+
+    @Test func theEffortSampleCoversTheWorkout() throws {
+        let workout = try #require(result().workouts.first)
+        let effort = BandHealthSamples.effortSample(for: workout, day: "day")
+        #expect(effort.startDate == BandHealthSamples.date(workout.start))
+        #expect(effort.endDate == BandHealthSamples.date(workout.end))
+        #expect((1...10).contains(effort.quantity.doubleValue(for: .appleEffortScore())))
+        #expect(effort.metadata?[BandHealthSamples.dayMetadataKey] as? String == "day")
     }
 }

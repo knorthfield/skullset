@@ -120,8 +120,16 @@ final class BandHealthExport {
             }
         }
         // The user can refuse a type. Save the types that the user permitted.
-        let samples = BandHealthSamples.samples(for: result, day: day).filter { canSave($0.sampleType) }
+        let samples = BandHealthSamples.samples(
+            for: result, day: day, omittingActiveEnergyOf: canSaveWorkouts ? workouts.map(\.workout) : []
+        ).filter { canSave($0.sampleType) }
         if !samples.isEmpty { try await healthStore.save(samples) }
+
+        if canSave(HKSeriesType.heartbeat()) {
+            for (sleep, heartbeats) in zip(result.sleeps, result.sleepHeartbeats) {
+                try await saveHeartbeatSeries(heartbeats, from: BandHealthSamples.date(sleep.start), day: day)
+            }
+        }
 
         guard canSaveWorkouts else { return }
         for (workout, label) in workouts {
@@ -131,15 +139,41 @@ final class BandHealthExport {
             do {
                 try await builder.beginCollection(at: BandHealthSamples.date(workout.start))
                 if canSave(HKQuantityType(.activeEnergyBurned)) {
-                    try await builder.addSamples([BandHealthSamples.energySample(for: workout, day: day)])
+                    try await builder.addSamples([BandHealthSamples.energySample(for: workout, minutes: result.minutes, day: day)])
                 }
                 try await builder.addMetadata([BandHealthSamples.dayMetadataKey: day])
                 try await builder.endCollection(at: BandHealthSamples.date(workout.end))
-                _ = try await builder.finishWorkout()
+                if let saved = try await builder.finishWorkout(), canSave(HKQuantityType(.estimatedWorkoutEffortScore)) {
+                    try await healthStore.relateWorkoutEffortSample(
+                        BandHealthSamples.effortSample(for: workout, day: day), with: saved, activity: nil)
+                }
             } catch {
                 builder.discardWorkout()
                 throw error
             }
+        }
+    }
+
+    /// Apple Health limits the number of heartbeats in a series, so a night becomes many series.
+    /// Each series starts at the last heartbeat of the series before it.
+    private func saveHeartbeatSeries(_ heartbeats: [Heartbeat], from start: Date, day: String) async throws {
+        let maximumCount = HKHeartbeatSeriesBuilder.maximumCount
+        var seriesStart = 0.0
+        for first in stride(from: 0, to: heartbeats.count, by: maximumCount) {
+            let series = heartbeats[first..<min(first + maximumCount, heartbeats.count)]
+            let builder = HKHeartbeatSeriesBuilder(healthStore: healthStore, device: nil,
+                                                   start: start.addingTimeInterval(seriesStart))
+            do {
+                for heartbeat in series {
+                    try await builder.addHeartbeat(at: heartbeat.time - seriesStart, precededByGap: heartbeat.precededByGap)
+                }
+                try await builder.addMetadata([BandHealthSamples.dayMetadataKey: day])
+                _ = try await builder.finishSeries()
+            } catch {
+                builder.discard()
+                throw error
+            }
+            seriesStart = series[series.endIndex - 1].time
         }
     }
 
