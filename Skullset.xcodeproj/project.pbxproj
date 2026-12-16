@@ -34,7 +34,7 @@
 		BC63DD835063AFCAF42934B6 /* HealthStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FEC72D7B1BCB22805955E4F /* HealthStore.swift */; };
 		C64733106E43812882568500 /* ProgressionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB28676DEA8C247291BC00C4 /* ProgressionTests.swift */; };
 		CFB8C7B98F01201F76B328A0 /* Workout.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7D3E63179E5091876EED203 /* Workout.swift */; };
-		D05F0B59EF6B8EC1EB8B83E9 /* RestTimerBar.swift in Sources */ = {isa = PBXBuildFile; fileRef = F49E62BE33E5B8CB95BFC23F /* RestTimerBar.swift */; };
+		D05F0B59EF6B8EC1EB8B83E9 /* RestTimerSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = F49E62BE33E5B8CB95BFC23F /* RestTimerSheet.swift */; };
 		DB95C33013E25CF2680F06C1 /* WorkoutReminderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 715477ED514872A6735204A1 /* WorkoutReminderTests.swift */; };
 		DD5FFA0EE53C7BF20671B498 /* BandStoreTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B03F831D6ADD4AFD44BC4193 /* BandStoreTests.swift */; };
 		DDBF613C12598F1232385689 /* PlateCalculator.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDE34836963D845B86BFB118 /* PlateCalculator.swift */; };
@@ -115,7 +115,7 @@
 		DC82CA7A85F9812E3DB60BCC /* DailySteps.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailySteps.swift; sourceTree = "<group>"; };
 		EC4B23C3FECB997F07DD4781 /* DailyStepsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyStepsTests.swift; sourceTree = "<group>"; };
 		EDE34836963D845B86BFB118 /* PlateCalculator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlateCalculator.swift; sourceTree = "<group>"; };
-		F49E62BE33E5B8CB95BFC23F /* RestTimerBar.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestTimerBar.swift; sourceTree = "<group>"; };
+		F49E62BE33E5B8CB95BFC23F /* RestTimerSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RestTimerSheet.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -178,7 +178,7 @@
 				83B6256334253151BAB27DB5 /* HistoryView.swift */,
 				AEF908889428BE502F56BCF2 /* LiftCard.swift */,
 				CB68642F2C68D95B45B62002 /* ProgressChartsView.swift */,
-				F49E62BE33E5B8CB95BFC23F /* RestTimerBar.swift */,
+				F49E62BE33E5B8CB95BFC23F /* RestTimerSheet.swift */,
 				89B992CFB12B13C319B6B019 /* SetButton.swift */,
 				C7080AD2E511F3B71258E784 /* SettingsView.swift */,
 				65B556D28D9F1D7679BD7420 /* WorkoutView.swift */,
@@ -398,7 +398,7 @@
 				DDBF613C12598F1232385689 /* PlateCalculator.swift in Sources */,
 				771F6F846FF44A1185C9AA43 /* ProgressChartsView.swift in Sources */,
 				DEED76EEFEBFBCAC7BB1A230 /* Progression.swift in Sources */,
-				D05F0B59EF6B8EC1EB8B83E9 /* RestTimerBar.swift in Sources */,
+				D05F0B59EF6B8EC1EB8B83E9 /* RestTimerSheet.swift in Sources */,
 				6510296F2DD54C3BEFDCF311 /* SetButton.swift in Sources */,
 				E08A23CA7ADB6FE1020E5C81 /* SettingsView.swift in Sources */,
 				167A1A037D5DC60B03C332AA /* SkullsetApp.swift in Sources */,

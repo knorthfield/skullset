@@ -23,29 +23,35 @@ enum RestTimer {
     }
 }
 
-struct RestTimerBar: View {
+struct RestTimerSheet: View {
     let startedAt: Date
-    let onDismiss: () -> Void
+    let onSkip: () -> Void
 
     var body: some View {
         TimelineView(.periodic(from: startedAt, by: 1)) { context in
             let elapsed = max(0, context.date.timeIntervalSince(startedAt))
             let isOver = elapsed >= RestTimer.duration
-            HStack {
-                Image(systemName: isOver ? "bell.fill" : "timer")
-                Text(isOver ? "Rest over" : "Rest")
+            VStack(spacing: 16) {
                 Spacer()
+                Image(systemName: isOver ? "bell.fill" : "figure.cooldown")
+                    .font(.system(size: 72))
+                Text(isOver ? "Rest over" : "Rest")
+                    .font(.title)
                 Text(Duration.seconds(elapsed).formatted(.time(pattern: .minuteSecond)))
+                    .font(.system(size: 96, weight: .semibold))
                     .monospacedDigit()
-                    .fontWeight(.semibold)
-                Button("Hide", systemImage: "xmark", action: onDismiss)
-                    .labelStyle(.iconOnly)
-                    .padding(.leading, 8)
+                Spacer()
+                Button(action: onSkip) {
+                    Text(isOver ? "Done" : "Skip")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
             }
-            .foregroundStyle(isOver ? .white : .primary)
             .padding()
-            .background(isOver ? AnyShapeStyle(.red) : AnyShapeStyle(.regularMaterial), in: .capsule)
-            .padding(.horizontal)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .foregroundStyle(isOver ? .white : .primary)
+            .background(isOver ? AnyShapeStyle(.red) : AnyShapeStyle(.background))
         }
     }
 }

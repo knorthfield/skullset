@@ -17,6 +17,10 @@ struct WorkoutView: View {
 
     private var finished: [Workout] { workouts.filter { $0.finishedAt != nil } }
 
+    private var isResting: Binding<Bool> {
+        Binding(get: { restStartedAt > 0 }, set: { if !$0 { stopRestTimer() } })
+    }
+
     private func plates(for unit: WeightUnit) -> [Double] {
         unit.selectedPlates(from: unit == .kg ? kilogramPlates : poundPlates)
     }
@@ -49,13 +53,8 @@ struct WorkoutView: View {
                     Color.clear
                 }
             }
-            .safeAreaInset(edge: .bottom) {
-                if restStartedAt > 0 {
-                    RestTimerBar(startedAt: Date(timeIntervalSince1970: restStartedAt)) {
-                        stopRestTimer()
-                    }
-                    .padding(.bottom, 8)
-                }
+            .fullScreenCover(isPresented: isResting) {
+                RestTimerSheet(startedAt: Date(timeIntervalSince1970: restStartedAt), onSkip: stopRestTimer)
             }
             .toolbar {
                 if let steps = health.todaySteps {
