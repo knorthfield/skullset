@@ -27,7 +27,7 @@
 	<key>NSHealthShareUsageDescription</key>
 	<string>Skullset reads your bodyweight to show it with your chin-ups, and your steps to show your daily progress. If you pair a Bluetooth band, it reads your age, sex, height and bodyweight to estimate energy.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Skullset saves your finished workouts to Apple Health. If you pair a Bluetooth band, it also saves the band's sleep, heart rate, steps and workouts.</string>
+	<string>Skullset saves your finished workouts to Apple Health. If you pair a Bluetooth band, it also saves the band's sleep, heart rate, heartbeats, steps, energy and workouts.</string>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>bluetooth-central</string>
