@@ -5,7 +5,6 @@ import SwiftUI
 struct BandSettingsSection: View {
     @State private var connection = BandConnection.shared
     @State private var sync = HistorySync.shared
-    @State private var isShowingPairing = false
 
     var body: some View {
         Section {
@@ -32,7 +31,7 @@ struct BandSettingsSection: View {
                 NavigationLink("Detected workouts") { DetectedWorkoutsView() }
                 Button("Forget band", role: .destructive) { connection.forget() }
             } else {
-                Button("Pair band") { isShowingPairing = true }
+                NavigationLink("Pair band") { PairBandView() }
             }
             #if DEBUG
             if connection.pairedBand == nil {
@@ -50,7 +49,6 @@ struct BandSettingsSection: View {
         } footer: {
             Text("Skullset saves the band's sleep, heart rate, steps and workouts to Apple Health. The band connects to one device at a time, so close its other app.")
         }
-        .sheet(isPresented: $isShowingPairing) { PairBandSheet() }
     }
 
     private var statusText: String {
@@ -62,41 +60,35 @@ struct BandSettingsSection: View {
     }
 }
 
-private struct PairBandSheet: View {
+/// The screen that finds bands. Settings pushes it, because a sheet on the Settings sheet closed both.
+private struct PairBandView: View {
     @State private var connection = BandConnection.shared
     @Environment(\.dismiss) private var dismiss
 
     var body: some View {
-        NavigationStack {
-            List {
-                Section {
-                    ForEach(connection.discoveredBands) { band in
-                        Button(band.name) {
-                            connection.pair(band)
-                            Task { await BandHealthExport.shared.requestAuthorization() }
-                            dismiss()
-                        }
+        List {
+            Section {
+                ForEach(connection.discoveredBands) { band in
+                    Button(band.name) {
+                        connection.pair(band)
+                        Task { await BandHealthExport.shared.requestAuthorization() }
+                        dismiss()
                     }
-                    if connection.discoveredBands.isEmpty {
-                        if connection.status == .bluetoothUnavailable {
-                            Text("Bluetooth is not available. Turn on Bluetooth and allow Skullset to use it in Settings.")
-                                .foregroundStyle(.secondary)
-                        } else {
-                            ProgressView("Searching…")
-                        }
+                }
+                if connection.discoveredBands.isEmpty {
+                    if connection.status == .bluetoothUnavailable {
+                        Text("Bluetooth is not available. Turn on Bluetooth and allow Skullset to use it in Settings.")
+                            .foregroundStyle(.secondary)
+                    } else {
+                        ProgressView("Searching…")
                     }
-                } footer: {
-                    Text("Put the band near your iPhone. Close the band's other app, because the band connects to one device at a time.")
                 }
-            }
-            .navigationTitle("Pair band")
-            .navigationBarTitleDisplayMode(.inline)
-            .toolbar {
-                ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
-                }
+            } footer: {
+                Text("Put the band near your iPhone. Close the band's other app, because the band connects to one device at a time.")
             }
         }
+        .navigationTitle("Pair band")
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear { connection.startScan() }
         .onDisappear { connection.stopScan() }
     }
